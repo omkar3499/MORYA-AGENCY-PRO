@@ -28,7 +28,44 @@ header{box-shadow:0 3px 14px #10182718}
 .bottom{padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(100deg,#101827,#18263c);box-shadow:0 -4px 18px #10182724}
 .bottom button{line-height:1.35}
 @media(max-width:520px){.hero{border-radius:17px}.hero>div{width:64%;padding:10px}.hero h1{font-size:clamp(16px,4.2vw,23px)}.hero p{font-size:clamp(8px,2.1vw,11px)}.cat,.product{border-radius:13px}.pic{border-radius:9px}}
-</style></head><body><header><div><div class="brand">MORYA <span>AGENCY PRO</span></div><small>SMART SHOPPING • DIGITAL STORE</small></div><div><a id="adminLink" href="admin.html" style="display:none;color:#101827;font-weight:800">📢 Admin</a> <button class="loginBtn" type="button" onclick="document.getElementById('accountModal').style.display='flex';if(window.openAccount)window.openAccount()" id="accountBtn">👤 Login</button> <button class="outline" onclick="settings()">⚙</button> <button class="outline" onclick="alert('Cart items: '+cart)">🛒 <b id="cc">0</b></button></div></header>
+
+body{background:#f3f5fa;color:#101827}
+header{background:#ffca05;min-height:68px;padding:10px 18px;box-shadow:0 2px 7px #10182718}
+.brand{font-size:clamp(16px,3.8vw,25px);font-weight:950;letter-spacing:.15px}
+header small{font-size:10px;letter-spacing:.4px}
+.headActions{display:flex;align-items:center;gap:8px}
+.loginBtn,.outline{background:#101827;color:white;border-radius:11px;padding:10px 12px}
+.wrap{max-width:1180px;padding:12px 16px}
+.hero{position:relative;aspect-ratio:1200/420;min-height:0;border-radius:20px;overflow:hidden;background:#f3f5f8 url('assets/morya-banner.svg') center/cover no-repeat;display:flex;align-items:center;box-shadow:0 2px 7px #10182716}
+.hero>div{display:block!important;position:relative;z-index:2;width:62%;padding:clamp(12px,3.2vw,28px);color:#101827}
+.hero small{font-size:clamp(8px,1.7vw,12px);font-weight:850;color:#101827;background:#ffca05;padding:4px 8px;border-radius:12px}
+.hero h1{font-size:clamp(17px,4.2vw,35px);line-height:1.13;font-weight:950;margin:9px 0 6px;max-width:580px}
+.hero p{font-size:clamp(9px,2vw,15px);font-weight:750;line-height:1.35;margin:6px 0 12px;max-width:560px}
+.hero .btn{background:#ffca05;color:#101827;border-radius:12px;padding:9px 16px;font-size:clamp(9px,1.8vw,13px);font-weight:900}
+.search{margin:16px 0 18px;gap:0;background:#fff;border:1px solid #e1e5ec;border-radius:15px;padding:4px;box-shadow:0 2px 6px #1018270b}
+.search input{border:0;border-radius:12px;padding:12px 14px;background:transparent}
+.search>.btn{border-radius:12px;min-width:52px}
+.section{margin:18px 0}
+.head h2{font-size:clamp(18px,3vw,25px);font-weight:950;margin:8px 0 13px}
+.cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.cat{background:#fff;border:1px solid #e3e7ee;border-radius:16px;padding:11px 5px;box-shadow:0 2px 5px #10182712;font-size:clamp(9px,1.9vw,14px);font-weight:850;line-height:1.18}
+.cat:first-child{background:#ffca05;border-color:#ffca05}
+.cat b{font-size:clamp(22px,3.8vw,34px);margin-bottom:5px}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.product{background:#fff;border:1px solid #e3e7ee;border-radius:17px;padding:9px 8px;box-shadow:0 2px 6px #10182713;min-width:0}
+.pic{height:clamp(90px,17vw,155px);background:#fff;border-radius:11px;overflow:hidden}
+.pic img{width:100%!important;height:100%!important;object-fit:contain!important}
+.product h3{font-size:clamp(10px,1.9vw,15px);font-weight:850;line-height:1.15;margin:7px 0 3px;min-height:0}
+.price{font-size:clamp(13px,2.1vw,18px);font-weight:950;margin:2px 0 5px}
+.product small{font-size:clamp(8px,1.5vw,11px)}
+.product .btn{width:100%;background:#ffca05;color:#101827;border-radius:10px;padding:9px 3px;margin-top:7px;font-size:clamp(9px,1.7vw,13px);font-weight:900}
+.services{background:#fff;border:1px solid #e4e8ef;border-radius:15px;box-shadow:0 2px 7px #1018270d;padding:13px 6px;font-size:clamp(9px,1.8vw,14px)}
+.whatsSupport{display:block;width:max-content;margin:12px 0 16px auto;background:#ffca05;color:#101827;text-decoration:none;padding:12px 20px;border-radius:28px;font-weight:900;box-shadow:0 3px 8px #10182720}
+.bottom{background:#101827;padding:10px 5px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px #10182720}
+.bottom button{font-size:clamp(10px,1.8vw,14px);font-weight:750;line-height:1.35}
+.bottom button:first-child{color:#ffca05}
+@media(max-width:520px){.wrap{padding:9px}.hero{border-radius:15px}.hero>div{width:64%;padding:9px}.hero h1{font-size:clamp(15px,4vw,21px)}.hero p{font-size:clamp(8px,2vw,11px)}.cats{gap:5px}.cat{padding:8px 2px;font-size:8px;border-radius:11px}.cat b{font-size:20px}.products{gap:6px}.product{padding:6px 4px;border-radius:12px}.pic{height:clamp(70px,18vw,100px)}.product .btn{padding:7px 1px;font-size:8px}.headActions{gap:4px}.loginBtn,.outline{padding:8px 7px;font-size:10px}}
+</style></head><body><header><div><div class="brand">MORYA AGENCY PRO</div><small>SMART SHOPPING • DIGITAL STORE</small></div><div class="headActions"><a id="adminLink" href="admin.html" style="display:none;color:#101827;font-weight:800">📢</a><button class="loginBtn" type="button" onclick="document.getElementById('accountModal').style.display='flex';if(window.openAccount)window.openAccount()" id="accountBtn">👤 Login</button><button class="outline" onclick="settings()">⚙</button><button class="outline" onclick="alert('Cart items: '+cart)">🛒 <b id="cc">0</b></button></div></header>
 <main class="wrap"><section id="adShowcase" class="adShowcase"></section><section class="hero"><div><small id="greet">शुभ संध्याकाळ</small><h1 id="welcome">तुमच्या गरजेचं एकच ठिकाण!</h1><p id="intro">Keypad Phones • Accessories • Repairs • Digital Services</p><button class="btn" onclick="document.getElementById('plist').scrollIntoView({behavior:'smooth'})" id="shop">आता खरेदी करा →</button></div></section>
 <div class="search"><input id="q" placeholder="प्रॉडक्ट शोधा..." oninput="render()"><button class="btn" onclick="render()">⌕</button></div>
 <section class="section"><div class="head"><h2 id="ct">कॅटेगरी निवडा</h2><small class="muted">MORYA PRO</small></div><div class="cats" id="cats"></div></section>
