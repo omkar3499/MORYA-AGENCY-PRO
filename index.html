@@ -31,14 +31,14 @@ const supabase = createClient(window.MORYA_SUPABASE_URL, window.MORYA_SUPABASE_P
 let authMode='login';
 const el=id=>document.getElementById(id);
 function authMsg(message){el('authMessage').textContent=message;}
-function phoneE164(raw){let n=raw.replace(/\\D/g,'');if(n.startsWith('91')&&n.length===12)n=n.slice(2);return /^[6-9]\\d{9}$/.test(n)?'+91'+n:'';}
+function phoneE164(raw){let n=raw.replace(/\D/g,'');if(n.startsWith('91')&&n.length===12)n=n.slice(2);return /^[6-9]\d{9}$/.test(n)?'+91'+n:'';}
 function setMode(mode){authMode=mode;const signup=mode==='signup';el('accountTitle').textContent=signup?'Create Customer Account':'Customer Login';el('accountHint').textContent=signup?'मोबाइल नंबर + Email ID + Password वापरून खाते तयार करा. SMS OTP नाही.':'Email ID आणि Password वापरून Login करा.';el('authName').style.display=signup?'block':'none';el('phoneInput').style.display=signup?'block':'none';el('confirmLabel').style.display=signup?'block':'none';el('confirmPasswordInput').style.display=signup?'block':'none';el('authSubmit').textContent=signup?'Create Account':'Login';el('switchAuth').textContent=signup?'आधीच खाते आहे? Login करा':'नवीन खाते तयार करा / Sign Up';el('forgotBtn').style.display=signup?'none':'block';el('passwordInput').autocomplete=signup?'new-password':'current-password';authMsg('');}
 window.toggleAuthMode=()=>setMode(authMode==='login'?'signup':'login');
 window.openAccount=async function(){el('accountModal').style.display='flex';setMode('login');const {data:{user}}=await supabase.auth.getUser();if(user){el('accountTitle').textContent='My Profile';el('accountHint').textContent='Login: '+(user.email||'');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';el('accountBtn').textContent='👤 Profile';authMsg('तुम्ही Login आहात.');}};
 window.closeAccount=()=>el('accountModal').style.display='none';
 window.submitCustomerAuth=async function(){
  const email=el('emailInput').value.trim().toLowerCase(),password=el('passwordInput').value;
- if(!/^\\S+@\\S+\\.\\S+$/.test(email)){authMsg('योग्य Email ID टाका.');return;}
+ if(!/^\S+@\S+\.\S+$/.test(email)){authMsg('योग्य Email ID टाका.');return;}
  if(password.length<8){authMsg('Password किमान 8 अक्षरांचा असावा.');return;}
  el('authSubmit').disabled=true;authMsg('कृपया थांबा...');
  try{
@@ -58,7 +58,15 @@ window.submitCustomerAuth=async function(){
   }
  }finally{el('authSubmit').disabled=false;}
 };
-window.forgotCustomerPassword=async function(){const email=el('emailInput').value.trim().toLowerCase();if(!/^\\S+@\\S+\\.\\S+$/.test(email)){authMsg('आधी नोंदणीकृत Email ID टाका.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});authMsg(error?error.message:'Password Reset Link तुमच्या Email वर पाठवला आहे. Inbox आणि Spam तपासा.');};
+window.forgotCustomerPassword=async function(){const email=el('emailInput').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){authMsg('आधी नोंदणीकृत Email ID टाका.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});authMsg(error?error.message:'Password Reset Link तुमच्या Email वर पाठवला आहे. Inbox आणि Spam तपासा.');};
 window.logoutCustomer=async function(){const {error}=await supabase.auth.signOut();if(error){authMsg(error.message);return;}el('authFields').style.display='block';el('authSubmit').style.display='block';el('switchAuth').style.display='block';el('logoutBtn').style.display='none';el('accountBtn').textContent='👤 Login';setMode('login');authMsg('Logout झाले.');};
-supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)el('accountBtn').textContent='👤 '+(session.user.user_metadata?.full_name||'Profile');});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  el('accountModal').style.display='flex';el('accountTitle').textContent='Set New Password';el('accountHint').textContent='नवीन Password (किमान 8 अक्षरे) टाका.';
+  el('authFields').style.display='block';el('authName').style.display='none';el('phoneInput').style.display='none';el('emailInput').style.display='none';el('confirmLabel').style.display='block';el('confirmPasswordInput').style.display='block';el('passwordInput').value='';el('confirmPasswordInput').value='';
+  el('authSubmit').style.display='block';el('authSubmit').textContent='Update Password';el('authSubmit').onclick=async()=>{const p=el('passwordInput').value,cp=el('confirmPasswordInput').value;if(p.length<8||p!==cp){authMsg('Password किमान 8 अक्षरांचा असावा आणि दोन्ही जुळले पाहिजेत.');return;}const {error}=await supabase.auth.updateUser({password:p});authMsg(error?error.message:'Password बदलला! आता नवीन Password ने Login करा.');if(!error){await supabase.auth.signOut();setMode('login');el('emailInput').style.display='block';el('authSubmit').onclick=window.submitCustomerAuth;}};
+  el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='none';
+ }
+ if(session?.user)el('accountBtn').textContent='👤 '+(session.user.user_metadata?.full_name||'Profile');
+});
 </script></body></html>
