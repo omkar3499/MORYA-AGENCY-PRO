@@ -52,7 +52,7 @@ renderCats();if(lang)apply();else document.getElementById('lm').style.display='f
    if(authMode==='signup'){
     const name=el('authName').value.trim(),phone=phoneE164(el('phoneInput').value),confirm=el('confirmPasswordInput').value;
     if(!name){msg('पूर्ण नाव टाका.');return;}if(!phone){msg('योग्य 10 अंकी मोबाइल नंबर टाका.');return;}if(password!==confirm){msg('दोन्ही Password जुळत नाहीत.');return;}
-    const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:name,phone}}});
     if(error){msg(error.message);return;}
     if(data.session){el('accountBtn').textContent='👤 '+name;msg('खाते तयार झाले आणि Login यशस्वी!');}
     else{msg('खाते तयार झाले. Email confirmation सुरू असल्यास Email मधील link वर क्लिक करा, नंतर Login करा.');setMode('login');}
