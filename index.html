@@ -38,7 +38,7 @@ window.openAccount=async function(){
 window.closeAccount=()=>document.getElementById('accountModal').style.display='none';
 window.sendCustomerOtp=async function(){
  const phone=document.getElementById('phoneInput').value.trim();
- if(!/^\\+91[6-9]\\d{9}$/.test(phone)){authMsg('कृपया +91 सह योग्य 10 अंकी मोबाइल नंबर टाका.');return;}
+ if(!/^\+91[6-9]\d{9}$/.test(phone)){authMsg('कृपया +91 सह योग्य 10 अंकी मोबाइल नंबर टाका.');return;}
  authMsg('OTP पाठवत आहे...');
  const {error}=await supabase.auth.signInWithOtp({phone});
  if(error){authMsg(error.message);return;}
@@ -46,7 +46,7 @@ window.sendCustomerOtp=async function(){
 };
 window.verifyCustomerOtp=async function(){
  const token=document.getElementById('otpInput').value.trim();
- if(!/^\\d{6}$/.test(token)){authMsg('6 अंकी OTP टाका.');return;}
+ if(!/^\d{6}$/.test(token)){authMsg('6 अंकी OTP टाका.');return;}
  const {data,error}=await supabase.auth.verifyOtp({phone:verifiedPhone||document.getElementById('phoneInput').value.trim(),token,type:'sms'});
  if(error){authMsg(error.message);return;}
  document.getElementById('otpArea').style.display='none';document.getElementById('profileArea').style.display='block';document.getElementById('accountHint').textContent='OTP Verified. नाव भरा.';
