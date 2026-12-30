@@ -25,48 +25,45 @@ function filterCat(c){document.getElementById('q').value=c;render();document.get
 function settings(){document.getElementById('sm').style.display='flex'}function toggle(){let e=document.getElementById('chat');e.style.display=e.style.display==='block'?'none':'block';if(!document.getElementById('cb').children.length)say(t('reply'))}
 function say(s){let d=document.createElement('div');d.className='bubble';d.textContent=s;document.getElementById('cb').appendChild(d)}function send(){let e=document.getElementById('ask'),s=e.value.trim();if(!s)return;say('You: '+s);e.value='';let q=s.toLowerCase(),a=t('reply');if(q.includes('language')||q.includes('भाषा')||q.includes('setting'))a='Settings → Change language';else if(q.includes('cover'))a='Mobile Skin / Customize Product category निवडा.';setTimeout(()=>say(a),150)}
 renderCats();if(lang)apply();else document.getElementById('lm').style.display='flex';
-</script><script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const supabase = createClient(window.MORYA_SUPABASE_URL, window.MORYA_SUPABASE_PUBLISHABLE_KEY);
-let authMode='login';
-const el=id=>document.getElementById(id);
-function authMsg(message){el('authMessage').textContent=message;}
-function phoneE164(raw){let n=raw.replace(/\D/g,'');if(n.startsWith('91')&&n.length===12)n=n.slice(2);return /^[6-9]\d{9}$/.test(n)?'+91'+n:'';}
-function setMode(mode){authMode=mode;const signup=mode==='signup';el('accountTitle').textContent=signup?'Create Customer Account':'Customer Login';el('accountHint').textContent=signup?'मोबाइल नंबर + Email ID + Password वापरून खाते तयार करा. SMS OTP नाही.':'Email ID आणि Password वापरून Login करा.';el('authName').style.display=signup?'block':'none';el('phoneInput').style.display=signup?'block':'none';el('confirmLabel').style.display=signup?'block':'none';el('confirmPasswordInput').style.display=signup?'block':'none';el('authSubmit').textContent=signup?'Create Account':'Login';el('switchAuth').textContent=signup?'आधीच खाते आहे? Login करा':'नवीन खाते तयार करा / Sign Up';el('forgotBtn').style.display=signup?'none':'block';el('passwordInput').autocomplete=signup?'new-password':'current-password';authMsg('');}
-window.toggleAuthMode=()=>setMode(authMode==='login'?'signup':'login');
-window.openAccount=async function(){el('accountModal').style.display='flex';setMode('login');const {data:{user}}=await supabase.auth.getUser();if(user){el('accountTitle').textContent='My Profile';el('accountHint').textContent='Login: '+(user.email||'');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';el('accountBtn').textContent='👤 Profile';authMsg('तुम्ही Login आहात.');}};
-window.closeAccount=()=>el('accountModal').style.display='none';
-window.submitCustomerAuth=async function(){
- const email=el('emailInput').value.trim().toLowerCase(),password=el('passwordInput').value;
- if(!/^\S+@\S+\.\S+$/.test(email)){authMsg('योग्य Email ID टाका.');return;}
- if(password.length<8){authMsg('Password किमान 8 अक्षरांचा असावा.');return;}
- el('authSubmit').disabled=true;authMsg('कृपया थांबा...');
- try{
-  if(authMode==='signup'){
-   const name=el('authName').value.trim(),phone=phoneE164(el('phoneInput').value),confirm=el('confirmPasswordInput').value;
-   if(!name){authMsg('पूर्ण नाव टाका.');return;}
-   if(!phone){authMsg('योग्य 10 अंकी मोबाइल नंबर टाका.');return;}
-   if(password!==confirm){authMsg('दोन्ही Password जुळत नाहीत.');return;}
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
-   if(error){authMsg(error.message);return;}
-   if(data.session){el('accountBtn').textContent='👤 '+name;authMsg('खाते तयार झाले आणि Login यशस्वी!');}
-   else{authMsg('खाते तयार झाले. Email confirmation सुरू असल्यास Email मधील link वर क्लिक करा, नंतर Login करा.');setMode('login');}
-  }else{
-   const {data,error}=await supabase.auth.signInWithPassword({email,password});
-   if(error){authMsg(error.message);return;}
-   el('accountBtn').textContent='👤 '+(data.user.user_metadata?.full_name||'Profile');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';authMsg('Login यशस्वी!');
-  }
- }finally{el('authSubmit').disabled=false;}
-};
-window.forgotCustomerPassword=async function(){const email=el('emailInput').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){authMsg('आधी नोंदणीकृत Email ID टाका.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});authMsg(error?error.message:'Password Reset Link तुमच्या Email वर पाठवला आहे. Inbox आणि Spam तपासा.');};
-window.logoutCustomer=async function(){const {error}=await supabase.auth.signOut();if(error){authMsg(error.message);return;}el('authFields').style.display='block';el('authSubmit').style.display='block';el('switchAuth').style.display='block';el('logoutBtn').style.display='none';el('accountBtn').textContent='👤 Login';setMode('login');authMsg('Logout झाले.');};
-supabase.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'){
-  el('accountModal').style.display='flex';el('accountTitle').textContent='Set New Password';el('accountHint').textContent='नवीन Password (किमान 8 अक्षरे) टाका.';
-  el('authFields').style.display='block';el('authName').style.display='none';el('phoneInput').style.display='none';el('emailInput').style.display='none';el('confirmLabel').style.display='block';el('confirmPasswordInput').style.display='block';el('passwordInput').value='';el('confirmPasswordInput').value='';
-  el('authSubmit').style.display='block';el('authSubmit').textContent='Update Password';el('authSubmit').onclick=async()=>{const p=el('passwordInput').value,cp=el('confirmPasswordInput').value;if(p.length<8||p!==cp){authMsg('Password किमान 8 अक्षरांचा असावा आणि दोन्ही जुळले पाहिजेत.');return;}const {error}=await supabase.auth.updateUser({password:p});authMsg(error?error.message:'Password बदलला! आता नवीन Password ने Login करा.');if(!error){await supabase.auth.signOut();setMode('login');el('emailInput').style.display='block';el('authSubmit').onclick=window.submitCustomerAuth;}};
-  el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='none';
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const el=id=>document.getElementById(id);
+ let authMode='login', client=null;
+ function msg(v){el('authMessage').textContent=v;}
+ function getClient(){
+  if(client)return client;
+  if(!window.supabase||!window.MORYA_SUPABASE_URL||!window.MORYA_SUPABASE_PUBLISHABLE_KEY){msg('Login service load झाले नाही. Internet तपासा आणि पुन्हा प्रयत्न करा.');return null;}
+  client=window.supabase.createClient(window.MORYA_SUPABASE_URL,window.MORYA_SUPABASE_PUBLISHABLE_KEY);
+  return client;
  }
- if(session?.user)el('accountBtn').textContent='👤 '+(session.user.user_metadata?.full_name||'Profile');
-});
+ function phoneE164(raw){let n=String(raw||'').replace(/\D/g,'');if(n.startsWith('91')&&n.length===12)n=n.slice(2);return /^[6-9]\d{9}$/.test(n)?'+91'+n:'';}
+ function setMode(mode){authMode=mode;const signup=mode==='signup';el('accountTitle').textContent=signup?'Create Customer Account':'Customer Login';el('accountHint').textContent=signup?'मोबाइल नंबर + Email ID + Password वापरून खाते तयार करा. SMS OTP नाही.':'Email ID आणि Password वापरून Login करा.';el('authName').style.display=signup?'block':'none';el('phoneInput').style.display=signup?'block':'none';el('confirmLabel').style.display=signup?'block':'none';el('confirmPasswordInput').style.display=signup?'block':'none';el('authSubmit').textContent=signup?'Create Account':'Login';el('switchAuth').textContent=signup?'आधीच खाते आहे? Login करा':'नवीन खाते तयार करा / Sign Up';el('forgotBtn').style.display=signup?'none':'block';el('passwordInput').autocomplete=signup?'new-password':'current-password';msg('');}
+ window.toggleAuthMode=()=>setMode(authMode==='login'?'signup':'login');
+ window.openAccount=async function(){el('accountModal').style.display='flex';setMode('login');const sb=getClient();if(!sb)return;try{const {data:{user}}=await sb.auth.getUser();if(user){el('accountTitle').textContent='My Profile';el('accountHint').textContent='Login: '+(user.email||'');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';msg('तुम्ही Login आहात.');}}catch(err){msg(err.message);}};
+ window.closeAccount=()=>el('accountModal').style.display='none';
+ window.submitCustomerAuth=async function(){
+  const sb=getClient();if(!sb)return;
+  const email=el('emailInput').value.trim().toLowerCase(),password=el('passwordInput').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){msg('योग्य Email ID टाका.');return;}
+  if(password.length<8){msg('Password किमान 8 अक्षरांचा असावा.');return;}
+  el('authSubmit').disabled=true;msg('कृपया थांबा...');
+  try{
+   if(authMode==='signup'){
+    const name=el('authName').value.trim(),phone=phoneE164(el('phoneInput').value),confirm=el('confirmPasswordInput').value;
+    if(!name){msg('पूर्ण नाव टाका.');return;}if(!phone){msg('योग्य 10 अंकी मोबाइल नंबर टाका.');return;}if(password!==confirm){msg('दोन्ही Password जुळत नाहीत.');return;}
+    const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+    if(error){msg(error.message);return;}
+    if(data.session){el('accountBtn').textContent='👤 '+name;msg('खाते तयार झाले आणि Login यशस्वी!');}
+    else{msg('खाते तयार झाले. Email confirmation सुरू असल्यास Email मधील link वर क्लिक करा, नंतर Login करा.');setMode('login');}
+   }else{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg(error.message);return;}
+    el('accountBtn').textContent='👤 '+(data.user.user_metadata?.full_name||'Profile');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';msg('Login यशस्वी!');
+   }
+  }catch(err){msg(err.message||'काहीतरी चूक झाली.');}finally{el('authSubmit').disabled=false;}
+ };
+ window.forgotCustomerPassword=async function(){const sb=getClient();if(!sb)return;const email=el('emailInput').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){msg('आधी नोंदणीकृत Email ID टाका.');return;}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});msg(error?error.message:'Password Reset Link तुमच्या Email वर पाठवला आहे. Inbox आणि Spam तपासा.');};
+ window.logoutCustomer=async function(){const sb=getClient();if(!sb)return;const {error}=await sb.auth.signOut();if(error){msg(error.message);return;}el('authFields').style.display='block';el('authSubmit').style.display='block';el('switchAuth').style.display='block';el('logoutBtn').style.display='none';el('accountBtn').textContent='👤 Login';setMode('login');msg('Logout झाले.');};
+ window.addEventListener('load',()=>{const sb=getClient();if(sb)sb.auth.onAuthStateChange((_event,session)=>{if(session?.user)el('accountBtn').textContent='👤 '+(session.user.user_metadata?.full_name||'Profile');});});
+})();
 </script></body></html>
