@@ -1,2 +1,1 @@
-# MORYA-AGENCY-PRO
-MORYA AGENCY PRO - Smart Shopping App with Marathi, Hindi &amp; English, Product Catalogue, AI Shopping Helper, Offers and Customer Support.
+# MORYA AGENCY PRO\n\nMultilingual customer shopping PWA demo. Includes Marathi/Hindi/English first-visit selection, settings language switch, time-based greetings, category browsing, sample catalogue, search, cart counter and a basic rule-based helper.\n\nEnable GitHub Pages: Settings → Pages → Deploy from branch → main → /(root). Demo data only; no live stock, checkout, payments or AI search connected.
