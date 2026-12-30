@@ -9,7 +9,7 @@
 <div class="helper"><div class="chat" id="chat"><div class="chathead">🤖 Morya Shopping Helper <span style="float:right" onclick="toggle()">✕</span></div><div class="chatbody" id="cb"></div><div class="chatrow"><input id="ask" placeholder="तुमचा प्रश्न लिहा..." onkeydown="if(event.key==='Enter')send()"><button class="btn" onclick="send()">➤</button></div></div><button class="float" onclick="toggle()">🤖 Morya Help</button></div>
 <nav class="bottom"><button onclick="scrollTo(0,0)">⌂<br>Home</button><button onclick="document.getElementById('cats').scrollIntoView()">▦<br>Categories</button><button onclick="alert('Cart items: '+cart)">🛒<br>Cart</button><button onclick="settings()">⚙<br>Settings</button></nav>
 <div class="modal" id="lm"><div class="box"><h2>Welcome to Morya Agency Pro</h2><p>कृपया आपली भाषा निवडा / अपनी भाषा चुनें</p><button class="choice" onclick="setLang('mr')">🇮🇳 मराठी</button><button class="choice" onclick="setLang('hi')">🇮🇳 हिंदी</button><button class="choice" onclick="setLang('en')">🇬🇧 English</button></div></div>
-<div class="modal" id="accountModal"><div class="box"><h2 id="accountTitle">Customer Login</h2><p id="accountHint">मोबाइल नंबरवर OTP मिळवा.</p><label>Mobile Number</label><input id="phoneInput" type="tel" placeholder="+91XXXXXXXXXX" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><button class="btn" style="width:100%" id="sendOtpBtn" onclick="sendCustomerOtp()">Send OTP</button><div id="otpArea" style="display:none"><label>OTP</label><input id="otpInput" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><button class="btn" style="width:100%" onclick="verifyCustomerOtp()">Verify OTP</button></div><div id="profileArea" style="display:none"><label>Your Name</label><input id="profileName" placeholder="Full name" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><button class="btn" style="width:100%" onclick="saveCustomerProfile()">Save Profile</button></div><p id="authMessage" class="muted"></p><button class="choice" onclick="closeAccount()">Close</button></div></div>
+<div class="modal" id="accountModal"><div class="box"><h2 id="accountTitle">Customer Login</h2><p id="accountHint">Mobile number, Email ID आणि Password वापरून Login करा.</p><div id="authFields"><label>Full Name (नवीन खाते)</label><input id="authName" autocomplete="name" placeholder="पूर्ण नाव" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><label>Mobile Number</label><input id="phoneInput" type="tel" autocomplete="tel" placeholder="10 digit mobile number" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><label>Email ID</label><input id="emailInput" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><label>Password</label><input id="passwordInput" type="password" autocomplete="current-password" placeholder="किमान 8 अक्षरे" style="width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"><label id="confirmLabel" style="display:none">Confirm Password</label><input id="confirmPasswordInput" type="password" autocomplete="new-password" placeholder="Password पुन्हा टाका" style="display:none;width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;margin:7px 0"></div><button class="btn" style="width:100%;margin-top:8px" id="authSubmit" onclick="submitCustomerAuth()">Login</button><button class="choice" id="switchAuth" onclick="toggleAuthMode()">नवीन खाते तयार करा / Sign Up</button><button class="choice" id="forgotBtn" onclick="forgotCustomerPassword()">Forgot Password?</button><button class="choice" id="logoutBtn" style="display:none" onclick="logoutCustomer()">Logout</button><p id="authMessage" class="muted"></p><button class="choice" onclick="closeAccount()">Close</button></div></div>
 <div class="modal" id="sm"><div class="box"><h2>⚙ Settings</h2><p id="ll">Language / भाषा</p><button class="choice" onclick="document.getElementById('sm').style.display='none';document.getElementById('lm').style.display='flex'">Change language / भाषा बदला</button><button class="choice" onclick="document.getElementById('sm').style.display='none'">Close</button></div></div>
 <script src="supabase/config.js"></script>
 <script>
@@ -28,36 +28,37 @@ renderCats();if(lang)apply();else document.getElementById('lm').style.display='f
 </script><script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase = createClient(window.MORYA_SUPABASE_URL, window.MORYA_SUPABASE_PUBLISHABLE_KEY);
-let verifiedPhone = '';
-function authMsg(s){document.getElementById('authMessage').textContent=s;}
-window.openAccount=async function(){
- document.getElementById('accountModal').style.display='flex';
- const {data:{user}}=await supabase.auth.getUser();
- if(user){document.getElementById('accountTitle').textContent='My Profile';document.getElementById('accountHint').textContent='Login: '+(user.phone||'');document.getElementById('phoneInput').value=user.phone||'';document.getElementById('phoneInput').disabled=true;document.getElementById('sendOtpBtn').style.display='none';document.getElementById('profileArea').style.display='block';}
+let authMode='login';
+const el=id=>document.getElementById(id);
+function authMsg(message){el('authMessage').textContent=message;}
+function phoneE164(raw){let n=raw.replace(/\\D/g,'');if(n.startsWith('91')&&n.length===12)n=n.slice(2);return /^[6-9]\\d{9}$/.test(n)?'+91'+n:'';}
+function setMode(mode){authMode=mode;const signup=mode==='signup';el('accountTitle').textContent=signup?'Create Customer Account':'Customer Login';el('accountHint').textContent=signup?'मोबाइल नंबर + Email ID + Password वापरून खाते तयार करा. SMS OTP नाही.':'Email ID आणि Password वापरून Login करा.';el('authName').style.display=signup?'block':'none';el('phoneInput').style.display=signup?'block':'none';el('confirmLabel').style.display=signup?'block':'none';el('confirmPasswordInput').style.display=signup?'block':'none';el('authSubmit').textContent=signup?'Create Account':'Login';el('switchAuth').textContent=signup?'आधीच खाते आहे? Login करा':'नवीन खाते तयार करा / Sign Up';el('forgotBtn').style.display=signup?'none':'block';el('passwordInput').autocomplete=signup?'new-password':'current-password';authMsg('');}
+window.toggleAuthMode=()=>setMode(authMode==='login'?'signup':'login');
+window.openAccount=async function(){el('accountModal').style.display='flex';setMode('login');const {data:{user}}=await supabase.auth.getUser();if(user){el('accountTitle').textContent='My Profile';el('accountHint').textContent='Login: '+(user.email||'');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';el('accountBtn').textContent='👤 Profile';authMsg('तुम्ही Login आहात.');}};
+window.closeAccount=()=>el('accountModal').style.display='none';
+window.submitCustomerAuth=async function(){
+ const email=el('emailInput').value.trim().toLowerCase(),password=el('passwordInput').value;
+ if(!/^\\S+@\\S+\\.\\S+$/.test(email)){authMsg('योग्य Email ID टाका.');return;}
+ if(password.length<8){authMsg('Password किमान 8 अक्षरांचा असावा.');return;}
+ el('authSubmit').disabled=true;authMsg('कृपया थांबा...');
+ try{
+  if(authMode==='signup'){
+   const name=el('authName').value.trim(),phone=phoneE164(el('phoneInput').value),confirm=el('confirmPasswordInput').value;
+   if(!name){authMsg('पूर्ण नाव टाका.');return;}
+   if(!phone){authMsg('योग्य 10 अंकी मोबाइल नंबर टाका.');return;}
+   if(password!==confirm){authMsg('दोन्ही Password जुळत नाहीत.');return;}
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+   if(error){authMsg(error.message);return;}
+   if(data.session){el('accountBtn').textContent='👤 '+name;authMsg('खाते तयार झाले आणि Login यशस्वी!');}
+   else{authMsg('खाते तयार झाले. Email confirmation सुरू असल्यास Email मधील link वर क्लिक करा, नंतर Login करा.');setMode('login');}
+  }else{
+   const {data,error}=await supabase.auth.signInWithPassword({email,password});
+   if(error){authMsg(error.message);return;}
+   el('accountBtn').textContent='👤 '+(data.user.user_metadata?.full_name||'Profile');el('authFields').style.display='none';el('authSubmit').style.display='none';el('switchAuth').style.display='none';el('forgotBtn').style.display='none';el('logoutBtn').style.display='block';authMsg('Login यशस्वी!');
+  }
+ }finally{el('authSubmit').disabled=false;}
 };
-window.closeAccount=()=>document.getElementById('accountModal').style.display='none';
-window.sendCustomerOtp=async function(){
- const phone=document.getElementById('phoneInput').value.trim();
- if(!/^\+91[6-9]\d{9}$/.test(phone)){authMsg('कृपया +91 सह योग्य 10 अंकी मोबाइल नंबर टाका.');return;}
- authMsg('OTP पाठवत आहे...');
- const {error}=await supabase.auth.signInWithOtp({phone});
- if(error){authMsg(error.message);return;}
- verifiedPhone=phone;document.getElementById('otpArea').style.display='block';authMsg('OTP पाठवला आहे. SMS तपासा.');
-};
-window.verifyCustomerOtp=async function(){
- const token=document.getElementById('otpInput').value.trim();
- if(!/^\d{6}$/.test(token)){authMsg('6 अंकी OTP टाका.');return;}
- const {data,error}=await supabase.auth.verifyOtp({phone:verifiedPhone||document.getElementById('phoneInput').value.trim(),token,type:'sms'});
- if(error){authMsg(error.message);return;}
- document.getElementById('otpArea').style.display='none';document.getElementById('profileArea').style.display='block';document.getElementById('accountHint').textContent='OTP Verified. नाव भरा.';
- authMsg('Login यशस्वी! Profile पूर्ण करा.');
-};
-window.saveCustomerProfile=async function(){
- const {data:{user}}=await supabase.auth.getUser();if(!user){authMsg('आधी OTP Login करा.');return;}
- const full_name=document.getElementById('profileName').value.trim();if(!full_name){authMsg('नाव टाका.');return;}
- const {error}=await supabase.from('customer_profiles').upsert({user_id:user.id,full_name,phone:user.phone,updated_at:new Date().toISOString()});
- if(error){authMsg(error.message);return;}
- document.getElementById('accountTitle').textContent='Welcome, '+full_name;document.getElementById('accountBtn').textContent='👤 '+full_name;authMsg('Profile सेव्ह झाले.');
-};
-supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user){document.getElementById('accountBtn').textContent='👤 Profile';}});
+window.forgotCustomerPassword=async function(){const email=el('emailInput').value.trim().toLowerCase();if(!/^\\S+@\\S+\\.\\S+$/.test(email)){authMsg('आधी नोंदणीकृत Email ID टाका.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});authMsg(error?error.message:'Password Reset Link तुमच्या Email वर पाठवला आहे. Inbox आणि Spam तपासा.');};
+window.logoutCustomer=async function(){const {error}=await supabase.auth.signOut();if(error){authMsg(error.message);return;}el('authFields').style.display='block';el('authSubmit').style.display='block';el('switchAuth').style.display='block';el('logoutBtn').style.display='none';el('accountBtn').textContent='👤 Login';setMode('login');authMsg('Logout झाले.');};
+supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)el('accountBtn').textContent='👤 '+(session.user.user_metadata?.full_name||'Profile');});
 </script></body></html>
