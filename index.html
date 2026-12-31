@@ -103,6 +103,21 @@ header{min-height:76px;padding:11px 20px;background:#ffca05}
  .price{font-size:13px}.product .btn{font-size:8px;padding:7px 1px;margin-top:5px}
  .services{font-size:8px;padding:10px 3px}
 }
+</style><style>
+/* Clean, consistent customer storefront finish */
+:root{--morya-gold:#ffca05;--morya-navy:#101827}
+body{background:#f3f5fa}
+header{box-shadow:0 3px 12px #10182716}
+.wrap{max-width:1180px}
+.hero{border:1px solid #e5e9f0;box-shadow:0 5px 16px #10182712}
+.search{box-shadow:0 3px 12px #1018270b}
+.cat,.product{border:1px solid #e5e9f0;box-shadow:0 3px 12px #1018270c}
+.cat:focus-visible,.btn:focus-visible,.bottom button:focus-visible{outline:3px solid #d49e00;outline-offset:2px}
+.product .pic{background:linear-gradient(145deg,#f1f4f8,#fff)}
+.product .pic img{object-fit:contain!important}
+.product .btn{font-weight:850;min-height:34px}
+.services{box-shadow:0 3px 12px #1018270a}
+@media(max-width:520px){.wrap{padding-left:10px;padding-right:10px}.products{gap:7px}.product{padding:7px 5px}.pic{height:clamp(78px,21vw,112px)}}
 </style></head><body><header><div><div class="brand">MORYA AGENCY PRO</div><small>SMART SHOPPING • DIGITAL STORE</small></div><div class="headActions"><a id="adminLink" href="admin.html" style="display:none;color:#101827;font-weight:800">📢</a><button class="loginBtn" type="button" onclick="document.getElementById('accountModal').style.display='flex';if(window.openAccount)window.openAccount()" id="accountBtn">👤 Login</button><button class="outline" onclick="settings()">⚙</button><button class="outline" onclick="alert('Cart items: '+cart)">🛒 <b id="cc">0</b></button></div></header>
 <main class="wrap"><section id="adShowcase" class="adShowcase"></section><section class="hero"><div><small id="greet">शुभ संध्याकाळ</small><h1 id="welcome">तुमच्या गरजेचं एकच ठिकाण!</h1><p id="intro">Keypad Phones • Accessories • Repairs • Digital Services</p><button class="btn" onclick="document.getElementById('plist').scrollIntoView({behavior:'smooth'})" id="shop">आता खरेदी करा →</button></div></section>
 <div class="search"><input id="q" placeholder="प्रॉडक्ट शोधा..." oninput="render()"><button class="btn" onclick="render()">⌕</button></div>
